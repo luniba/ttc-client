@@ -186,8 +186,12 @@ export const useCreateLogin = (id: string) => {
 export type CertificateDocument = "certificate" | "transcript"
 export type CertificateVariant = "digital" | "print"
 
-// The API has templates for TEFL and TESOL courses.
+// The API has templates for TEFL and TESOL courses (certificate and transcript) and for
+// basketball and football courses (the ISCC certificate, no transcript).
 export const hasCertificateTemplate = (courseTitle: string) =>
+  /\b(TEFL|TESOL|basketball|football)\b/i.test(courseTitle)
+
+export const hasTranscript = (courseTitle: string) =>
   /\b(TEFL|TESOL)\b/i.test(courseTitle)
 
 // Fetches through the API client (it carries the access token). The API builds the PDF from the

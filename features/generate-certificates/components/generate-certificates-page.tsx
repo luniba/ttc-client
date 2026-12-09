@@ -28,6 +28,7 @@ import {
 } from "@/features/manage-candidates/components/pdf-preview"
 import {
   hasCertificateTemplate,
+  hasTranscript,
   saveBlob,
   type CertificateDocument,
   type CertificateVariant,
@@ -100,7 +101,15 @@ export function GenerateCertificatesPage() {
             </div>
           </form>
         </FormProvider>
-        <PreviewPanel payload={payload} />
+        <PreviewPanel
+          payload={payload}
+          transcript={
+            !payload ||
+            hasTranscript(
+              courses.find((c) => c.value === payload.courseId)?.label ?? ""
+            )
+          }
+        />
       </div>
     </div>
   )
@@ -109,8 +118,16 @@ export function GenerateCertificatesPage() {
 const previewId = "certificate-preview"
 
 // The generated document, switchable between certificate / transcript and digital / print.
-function PreviewPanel({ payload }: { payload: GeneratePayload | null }) {
-  const [document, setDocument] = useState<CertificateDocument>("certificate")
+// Basketball and football courses have no transcript, so only the certificate is offered.
+function PreviewPanel({
+  payload,
+  transcript,
+}: {
+  payload: GeneratePayload | null
+  transcript: boolean
+}) {
+  const [picked, setDocument] = useState<CertificateDocument>("certificate")
+  const document: CertificateDocument = transcript ? picked : "certificate"
   const [variant, setVariant] = useState<CertificateVariant>("digital")
   const pdf = useGeneratedDocument(payload, document, variant)
   const download = () => pdf.data && saveBlob(pdf.data.blob, pdf.data.filename)
@@ -125,7 +142,11 @@ function PreviewPanel({ payload }: { payload: GeneratePayload | null }) {
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Segmented
             label="Document"
-            items={documentItems}
+            items={
+              transcript
+                ? documentItems
+                : documentItems.filter((d) => d.id === "certificate")
+            }
             value={document}
             onChange={setDocument}
           />
