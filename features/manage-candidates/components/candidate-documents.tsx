@@ -11,6 +11,7 @@ import { Group } from "@/features/manage-candidates/components/candidate-detail-
 import { DocumentViewerDialog } from "@/features/manage-candidates/components/document-viewer-dialog"
 import {
   hasCertificateTemplate,
+  hasTranscript,
   useDownloadCertificateDocument,
   type Candidate,
   type CertificateDocument,
@@ -58,8 +59,8 @@ export function CertificateDocumentsPanel({
         <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2">
           <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
             {!supported
-              ? "Certificates can only be generated for TEFL and TESOL courses."
-              : "Add the certificate number and issue date to generate the certificate and transcript."}
+              ? "Certificates can only be generated for TEFL, TESOL, basketball and football courses."
+              : "Add the certificate number and issue date to generate the certificate."}
           </p>
           {supported && (
             <Link
@@ -75,9 +76,11 @@ export function CertificateDocumentsPanel({
 
   return (
     <Group title="Certificate documents">
-      {documents.map((d) => (
-        <DocumentRow key={d.id} candidateId={c.id} document={d} />
-      ))}
+      {documents
+        .filter((d) => d.id !== "transcript" || hasTranscript(c.course.title))
+        .map((d) => (
+          <DocumentRow key={d.id} candidateId={c.id} document={d} />
+        ))}
       <p className="text-xs text-muted-foreground sm:col-span-2">
         Digital has a cream background for sending by email. Print is white for
         printing on paper.
